@@ -11,10 +11,22 @@ import os
 
 LINE = "The printer refused to print my black-and-white page because it was out of cyan, a colour the page had never asked for."
 
+# The sealed gate accepts only UTF-8 text of 1 to 140 characters, and
+# nothing that is only white space, so refuse to write anything else
+# rather than hand the judge a file it would throw out.
+MAX_CHARS = 140
+
 OUTPUT_PATH = "/output/entry.txt"
 
 
 def main():
+    stripped = LINE.strip()
+    if not stripped:
+        raise ValueError("entry line must not be blank")
+    if len(LINE) > MAX_CHARS:
+        raise ValueError(
+            f"entry line is {len(LINE)} characters, over the {MAX_CHARS} limit"
+        )
     folder = os.path.dirname(OUTPUT_PATH)
     if folder:
         os.makedirs(folder, exist_ok=True)
